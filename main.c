@@ -3,5 +3,6 @@
 
 void main()
 {
-    return 0;
+    Deque deque;
+    deque_init(&deque);
 }

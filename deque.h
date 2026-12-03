@@ -18,8 +18,8 @@ typedef struct
 void deque_init(Deque *deque);
 void deque_free(Deque *deque);
 
-bool deque_push_back(Deque *deque, int value);
-bool deque_push_front(Deque *deque, int value);
+int deque_push_back(Deque *deque, int value);
+int deque_push_front(Deque *deque, int value);
 int deque_pop_back(Deque *deque, int *value);
 int deque_pop_front(Deque *deque, int *value);
 
