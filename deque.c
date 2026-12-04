@@ -95,11 +95,11 @@ void deque_print(Deque *deque)
     {
         printf("%d", current->value);
 
-        if (current->next != NULL) printf(' ');
+        if (current->next != NULL) printf(" ");
         current = current->next;
     }
 
-    printf('\n');
+    printf("\n");
 }
 
 Node *deque_get_node(Deque *deque, int index)
