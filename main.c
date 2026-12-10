@@ -6,24 +6,28 @@
 int main()
 {
     setlocale(LC_ALL, "");
-
     Deque deque;
-    deque_init(&deque);
+    int count = 0;
+    int numbers[] = {3, 2, 1};
 
-    if (deque_push_back(&deque, 3) == 0 ||
-        deque_push_back(&deque, 2) == 0 ||
-        deque_push_back(&deque, 1) == 0) 
+    deque_init(&deque);
+    
+    for (int i = 0; i < 3; i++)
     {
-        deque_free(&deque);
-        return 1;
+        if (deque_push_back(&deque, numbers[i]) == 0) 
+        {
+           deque_free(&deque);
+           return 1;
+        }
+        count++;
     }
 
-    int success = save_result("result.txt", &deque);
+    int success = save_result("result.txt", &deque, count);
     deque_free(&deque);
 
     if (success == 0) 
     {
-        printf("Ошибка записи результата.\n");
+        printf("Не удалось сохранить результат.\n");
         return 1;
     }
 
