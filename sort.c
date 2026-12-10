@@ -1,32 +1,50 @@
 #include "sort.h"
 
-int bubble_sort(Deque* deque, int count)
+int bubble_sort(Deque* deque)
 {
-    int swapped, held, next;
-    if (count < 2) return 1;
+    Deque temp;
+    deque_init(&temp);
+
+    int swapped, held, next, smaller, value;
 
     do 
     {
         swapped = 0;
-        if (deque_pop_front(deque, &held) == 0) return 0;
+        if (deque_pop_front(deque, &held) == 0) return 1;
 
-        for (int i = 1; i < count; i++) 
+        while (deque_pop_front(deque, &next) != 0) 
         {
-            if (deque_pop_front(deque, &next) == 0) return 0;
-
             if (held > next) 
             {
-                if (deque_push_back(deque, next) == 0) return 0;
+                smaller = next;
                 swapped = 1;
             } else 
             {
-                if (deque_push_back(deque, held) == 0) return 0;
+                smaller = held;
                 held = next;
+            }
+
+            if (deque_push_back(&temp, smaller) == 0) 
+            {
+                deque_free(&temp);
+                return 0;
             }
         }
 
-        if (deque_push_back(deque, held) == 0) return 0;
+        if (deque_push_back(&temp, held) == 0) 
+        {
+            deque_free(&temp);
+            return 0;
+        }
 
+        while (deque_pop_front(&temp, &value) != 0) 
+        {
+            if (deque_push_back(deque, value) == 0) 
+            {
+                deque_free(&temp);
+                return 0;
+            }
+        }
     } while (swapped != 0);
 
     return 1;

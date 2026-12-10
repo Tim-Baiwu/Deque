@@ -6,8 +6,9 @@
 int main()
 {
     setlocale(LC_ALL, "");
+    
     Deque deque;
-    int count = 0;
+    int success;
     int numbers[] = {3, 2, 1};
 
     deque_init(&deque);
@@ -19,10 +20,9 @@ int main()
            deque_free(&deque);
            return 1;
         }
-        count++;
     }
 
-    int success = save_result("result.txt", &deque, count);
+    success = save_result("result.txt", &deque);
     deque_free(&deque);
 
     if (success == 0) 

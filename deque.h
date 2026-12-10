@@ -22,6 +22,4 @@ int deque_push_front(Deque* deque, int value);
 int deque_pop_back(Deque* deque, int* value);
 int deque_pop_front(Deque* deque, int* value);
 
-void deque_print(Deque* deque);
-
 #endif

@@ -81,18 +81,3 @@ void deque_free(Deque* deque)
 {
     while (deque_pop_front(deque, NULL)) {};
 }
-
-void deque_print(Deque* deque)
-{
-    Node* current = deque->head;
-
-    while (current != NULL) 
-    {
-        printf("%d", current->value);
-
-        if (current->next != NULL) printf(" ");
-        current = current->next;
-    }
-
-    printf("\n");
-}

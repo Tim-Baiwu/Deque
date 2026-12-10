@@ -3,6 +3,6 @@
 
 #include "deque.h"
 
-int bubble_sort(Deque* deque, int count);
+int bubble_sort(Deque* deque);
 
 #endif
