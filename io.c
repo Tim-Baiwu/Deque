@@ -6,8 +6,7 @@
 
 int deque_write(FILE* file, Deque* deque)
 {
-    Deque temp;
-    deque_init(&temp);
+    Deque temp = {0};
 
     int success = 1, value;
     char* sep = "";
