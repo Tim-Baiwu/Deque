@@ -2,8 +2,7 @@
 
 int bubble_sort(Deque* deque)
 {
-    Deque temp;
-    deque_init(&temp);
+    Deque temp = {0};
 
     int swapped, held, next, smaller, value;
 

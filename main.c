@@ -10,7 +10,6 @@ int main()
     
     char* line;
     int success, parsed;
-    Deque deque;
 
     printf("¬ведите целые числа через пробел:\n");
 
@@ -21,7 +20,7 @@ int main()
         return 1;
     }
 
-    deque_init(&deque);
+    Deque deque = {0};
 
     parsed = parse_line(line, &deque);
     free(line);

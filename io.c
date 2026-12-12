@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <limits.h>
 #include <stdint.h>
-#include <string.h>
 #include "sort.h"
 
 int deque_write(FILE* file, Deque* deque)
@@ -10,13 +9,12 @@ int deque_write(FILE* file, Deque* deque)
     Deque temp;
     deque_init(&temp);
 
-    int value;
-    int success = 1;
+    int success = 1, value;
     char* sep = "";
 
     while (deque_pop_front(deque, &value) != 0) 
     {
-        if (deque_push_back(&temp, value) == 0) 
+        if (deque_push_back(&temp, value) == 0)
         {
             deque_free(&temp);
             return 0;

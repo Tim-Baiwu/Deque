@@ -2,12 +2,6 @@
 #include <stdlib.h>
 #include "deque.h"
 
-void deque_init(Deque* deque)
-{
-    deque->head = NULL;
-    deque->tail = NULL;
-}
-
 int deque_push_back(Deque* deque, int value)
 {
     Node* node = (Node*)calloc(1, sizeof *node);

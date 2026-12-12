@@ -14,7 +14,6 @@ typedef struct
     Node* tail;
 } Deque;
 
-void deque_init(Deque* deque);
 void deque_free(Deque* deque);
 
 int deque_push_back(Deque* deque, int value);
