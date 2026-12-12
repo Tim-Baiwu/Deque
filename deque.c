@@ -10,7 +10,7 @@ void deque_init(Deque* deque)
 
 int deque_push_back(Deque* deque, int value)
 {
-    Node* node = calloc(1, sizeof(node));
+    Node* node = (Node*)calloc(1, sizeof *node);
 
     if (node == NULL) return 0;
 
@@ -28,7 +28,7 @@ int deque_push_back(Deque* deque, int value)
 
 int deque_push_front(Deque* deque, int value)
 {
-    Node* node = calloc(1, sizeof node);
+    Node* node = (Node*)calloc(1, sizeof *node);
     if (node == NULL) return 0;
 
     node->value = value;
@@ -48,7 +48,7 @@ int deque_pop_front(Deque* deque, int* value)
     Node* first = deque->head;
     if (first == NULL) return 0;
 
-    if (value != NULL) value = first->value;
+    if (value != NULL) *value = first->value;
 
     deque->head = first->next;
 
@@ -65,7 +65,7 @@ int deque_pop_back(Deque* deque, int* value)
     Node* last = deque->tail;
     if (last == NULL) return 0;
 
-    if (value != NULL) value = last->value;
+    if (value != NULL) *value = last->value;
 
     deque->tail = last->prev;
 
