@@ -4,5 +4,6 @@
 #include "deque.h"
 
 int bubble_sort(Deque* deque);
+int heap_sort(Deque* deque);
 
 #endif

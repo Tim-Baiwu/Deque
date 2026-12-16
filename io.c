@@ -1,8 +1,9 @@
-#include <stdio.h> 
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <limits.h>
-#include <stdint.h>
-#include "sort.h"
+#include "io.h"
+#include "sorts.h"
 
 int deque_write(FILE* file, Deque* deque)
 {
@@ -50,7 +51,7 @@ int save_result(char* filename, Deque* deque)
 
     success = deque_write(file, deque);
 
-    if (success != 0) success = bubble_sort(deque);
+    if (success != 0) success = heap_sort(deque);
 
     if (success != 0) success = deque_write(file, deque);
 
@@ -59,32 +60,59 @@ int save_result(char* filename, Deque* deque)
     return success;
 }
 
+int read_line(char* str)
+{
+    if (str == NULL) return 0;
+
+    if (fgets(str, MAX_INPUT, stdin) == NULL) return 0;
+
+    if (strchr(str, '\n') == NULL)
+    {
+        int ch = getchar();
+
+        if (ch == '\n') return 1;
+
+        if (ch == EOF)
+        {
+            if (ferror(stdin)) return 0;
+            return 1;
+        }
+
+        while (fgets(str, MAX_INPUT, stdin) != NULL)
+        {
+            if (strchr(str, '\n') != NULL) break;
+        }
+
+        return 0;
+    }
+    return 1;
+}
+
 int row_space(char symbol)
 {
     return symbol == ' '  || symbol == '\t' || symbol == '\n';
 }
 
-int parse_line(char* line, Deque* deque)
+int parse_line(char* str, Deque* deque)
 {
-    char* current = line;
-    int has_number = 0, number;
+    char* current = str;
     char* end;
+    int has_number = 0;
+    long long number;
 
-    for (;;) 
+    while (1)
     {
-        while (row_space(*current) != 0) current++;
+        while (row_space(*current)) current++;
 
         if (*current == '\0') return has_number;
-
-        if (*current != '+' && *current != '-' && (*current < '0' || *current > '9')) break;
 
         number = _strtoi64(current, &end, 10);
 
         if (end == current) break;
 
-        if (*end != '\0' && row_space(*end) == 0) break;
-
         if (number < INT_MIN || number > INT_MAX) break;
+
+        if (*end != '\0' && row_space(*end) == 0) break;
 
         if (deque_push_back(deque, (int)number) == 0) break;
 
@@ -93,49 +121,34 @@ int parse_line(char* line, Deque* deque)
     }
 
     deque_free(deque);
+
     return 0;
 }
 
-char* read_line(FILE* input)
+int show_result(char* filename)
 {
-    size_t capacity = 64, length = 0;
-    char* line = (char*)calloc(capacity, sizeof *line);
-    char* larger;
-    int symbol;
+    FILE* file = fopen(filename, "r");
 
-    if (line == NULL) return NULL;
+    if (file == NULL) return 0;
 
-    while ((symbol = fgetc(input)) != EOF && symbol != '\n') 
+    char original[MAX_INPUT + 1];
+    char sorted[MAX_INPUT + 1];
+
+    if (fgets(original, sizeof(original), file) == NULL ||
+        strchr(original, '\n') == NULL ||
+        fgets(sorted, sizeof(sorted), file) == NULL)
     {
-        if (length == capacity - 1) 
-        {
-            if (capacity > SIZE_MAX / 2) 
-            {
-                free(line);
-                return NULL;
-            }
-
-            larger = (char*)realloc(line, capacity * 2);
-            if (larger == NULL) 
-            {
-                free(line);
-                return NULL;
-            }
-
-            line = larger;
-            capacity *= 2;
-        }
-
-        line[length] = (char)symbol;
-        length++;
+        fclose(file);
+        return 0;
     }
 
-    if (ferror(input) != 0 || (symbol == EOF && length == 0)) 
-    {
-        free(line);
-        return NULL;
-    }
+    original[strcspn(original, "\r\n")] = '\0';
+    sorted[strcspn(sorted, "\r\n")] = '\0';
 
-    line[length] = '\0';
-    return line;
+    if (fclose(file) != 0) return 0;
+
+    printf("Исходный ряд: %s\n", original);
+    printf("Отсортированный ряд: %s\n", sorted);
+
+    return 1;
 }

@@ -1,45 +1,112 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <locale.h>
+#include <string.h>
 #include "deque.h"
 #include "io.h"
 
-int main()
+int main(int argc, char* argv[])
 {
     setlocale(LC_ALL, "");
-    
-    char* line;
-    int success, parsed;
 
-    printf("Введите целые числа через пробел:\n");
+    char str[MAX_INPUT];
+    int repeat = 1, success, file_flag = 0;
+    char* filename = NULL;
 
-    line = read_line(stdin);
-    if (line == NULL) 
+    for (int i = 1; i < argc; i++)
     {
-        printf("Не удалось получить строку.\n");
+        if (strcmp(argv[i], "--file") == 0)
+        {
+            file_flag = 1;
+
+            if (i + 1 < argc) filename = argv[i + 1];
+        }
+    }
+
+    if (file_flag == 1)
+    {
+        if (filename == NULL)
+        {
+            printf("Не указано имя файла.\n");
+            return 1;
+        }
+
+        if (show_result(filename) == 0)
+        {
+            printf("Ошибка чтения файла.\n");
+            return 1;
+        }
+
+        return 0;
+    }
+
+    if (argc != 1)
+    {
+        printf("Ошибка аргументов командной строки.\n");
+        printf("Использование: %s --file имя_файла\n", argv[0]);
+
         return 1;
     }
 
-    Deque deque = {0};
-
-    parsed = parse_line(line, &deque);
-    free(line);
-
-    if (parsed == 0)
+    while (repeat != 0)
     {
-        printf("Не удалось разобрать ряд чисел.\n");
-        return 1;
+        Deque deque = {0};
+
+        printf("Введите ряд целых чисел:\n");
+
+        if (read_line(str) == 0)
+        {
+            if (ferror(stdin)) return 1;
+
+            if (feof(stdin)) break;
+
+            printf("Ошибка чтения строки.\n");
+        }
+        else if (parse_line(str, &deque) == 0)
+        {
+            printf("Некорректный ввод чисел.\n");
+        }
+        else
+        {
+            success = save_result("result.txt", &deque);
+
+            if (success == 0) printf("Ошибка сохранения результата.\n");
+            else printf("Результат записан.\n");
+        }
+
+        deque_free(&deque);
+
+        while (1)
+        {
+            printf("Повторить работу? (1 - да, 0 - нет):\n");
+
+            if (read_line(str) == 0)
+            {
+                if (ferror(stdin)) return 1;
+
+                if (feof(stdin)) return 0;
+
+                printf("Слишком длинный ответ. Введите 1 или 0.\n");
+                continue;
+            }
+
+            str[strcspn(str, "\r\n")] = '\0';
+
+            if (strcmp(str, "1") == 0)
+            {
+                repeat = 1;
+                break;
+            }
+
+            if (strcmp(str, "0") == 0)
+            {
+                repeat = 0;
+                break;
+            }
+
+            printf("Ошибка ввода. Введите 1 или 0.\n");
+        }        
+
     }
 
-    success = save_result("result.txt", &deque);
-    deque_free(&deque);
-
-    if (success == 0) 
-    {
-        printf("Не удалось сохранить результат.\n");
-        return 1;
-    }
-
-    printf("Результат записан.\n");
     return 0;
 }
