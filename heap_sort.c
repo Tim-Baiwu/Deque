@@ -34,14 +34,14 @@ int move_gap(Deque* deque, Deque* source, Deque* between)
 
     while (deque_pop_front(source, &value) != 0)
     {
-        if (deque_push_back(&temp, value) == 0) one_deque_error(&temp);
+        if (deque_push_back(&temp, value) == 0) return one_deque_error(&temp);
 
         if (deque_pop_front(deque, &element) == 0) break;
 
-        if (deque_push_back(between, element) == 0) one_deque_error(&temp);
+        if (deque_push_back(between, element) == 0) return one_deque_error(&temp);
     }
 
-    if (restore(&temp, source) == 0) one_deque_error(&temp);
+    if (restore(&temp, source) == 0) return one_deque_error(&temp);
 
     return 1;
 }
@@ -58,9 +58,9 @@ int heapify(Deque* deque, Deque* before, Deque* path, int current)
     int has_right = 0;
     int largest = 0;
 
-    if (move_gap(deque, before, &between) == 0) one_deque_error(&between);
+    if (move_gap(deque, before, &between) == 0) return one_deque_error(&between);
 
-    if (move_gap(deque, path, &between) == 0) one_deque_error(&between);
+    if (move_gap(deque, path, &between) == 0) return one_deque_error(&between);
 
     has_left = deque_pop_front(deque, &left);
 
@@ -74,47 +74,47 @@ int heapify(Deque* deque, Deque* before, Deque* path, int current)
     {
         if (has_right != 0)
         {
-            if (deque_push_front(deque, right) == 0) one_deque_error(&between);
+            if (deque_push_front(deque, right) == 0) return one_deque_error(&between);
         }
 
         if (has_left != 0)
         {
-            if (deque_push_front(deque, left) == 0) one_deque_error(&between);
+            if (deque_push_front(deque, left) == 0) return one_deque_error(&between);
         }
 
-        if (restore(&between, deque) == 0) one_deque_error(&between);
+        if (restore(&between, deque) == 0) return one_deque_error(&between);
 
-        if (deque_push_front(deque, current) == 0) one_deque_error(&between);
+        if (deque_push_front(deque, current) == 0) return one_deque_error(&between);
 
-        if (restore(path, deque) == 0) one_deque_error(&between);
+        if (restore(path, deque) == 0) return one_deque_error(&between);
 
         return 1;
     }
 
     if (largest == 1)
     {
-        if (deque_push_back(path, left) == 0) one_deque_error(&between);
+        if (deque_push_back(path, left) == 0) return one_deque_error(&between);
     }
     else
     {
-        if (deque_push_back(path, right) == 0) one_deque_error(&between);
+        if (deque_push_back(path, right) == 0) return one_deque_error(&between);
     }
 
     while (deque_pop_front(&between, &value) != 0)
     {
-        if (deque_push_back(path, value) == 0) one_deque_error(&between);
+        if (deque_push_back(path, value) == 0) return one_deque_error(&between);
     }
 
     if (largest == 1)
     {
         if (has_right != 0)
         {
-            if (deque_push_front(deque, right) == 0) one_deque_error(&between);
+            if (deque_push_front(deque, right) == 0) return one_deque_error(&between);
         }
     }
     else
     {
-        if (deque_push_back(path, left) == 0) one_deque_error(&between);
+        if (deque_push_back(path, left) == 0) return one_deque_error(&between);
     }
 
     return heapify(deque, before, path, current);
@@ -143,20 +143,20 @@ int build_heap(Deque *deque)
 
     while (deque_pop_back(deque, &value) != 0)
     {
-        if (deque_push_front(&leaves, value) == 0) two_deques_error(&before, &leaves);
+        if (deque_push_front(&leaves, value) == 0) return two_deques_error(&before, &leaves);
 
         if (deque_pop_front(deque, &value) == 0) break;
 
-        if (deque_push_back(&before, value) == 0) two_deques_error(&before, &leaves);
+        if (deque_push_back(&before, value) == 0) return two_deques_error(&before, &leaves);
     }
 
-    if (restore(&leaves, deque) == 0) two_deques_error(&before, &leaves);
+    if (restore(&leaves, deque) == 0) return two_deques_error(&before, &leaves);
 
     while (deque_pop_back(&before, &value) != 0)
     {
-        if (deque_push_front(deque, value) == 0) two_deques_error(&before, &leaves);
+        if (deque_push_front(deque, value) == 0) return two_deques_error(&before, &leaves);
 
-        if (sift_down(deque, &before) == 0) two_deques_error(&before, &leaves);
+        if (sift_down(deque, &before) == 0) return two_deques_error(&before, &leaves);
     }
 
     return 1;
@@ -175,17 +175,17 @@ int heap_sort(Deque *deque)
 
     while (deque_pop_front(deque, &maximum) != 0)
     {
-        if (deque_push_front(&sorted, maximum) == 0) two_deques_error(&sorted, &before);
+        if (deque_push_front(&sorted, maximum) == 0) return two_deques_error(&sorted, &before);
 
         if (deque_pop_back(deque, &last) != 0)
         {
-            if (deque_push_front(deque, last) == 0) two_deques_error(&sorted, &before);
+            if (deque_push_front(deque, last) == 0) return two_deques_error(&sorted, &before);
 
-            if (sift_down(deque, &before) == 0) two_deques_error(&sorted, &before);
+            if (sift_down(deque, &before) == 0) return two_deques_error(&sorted, &before);
         }
     }
 
-    if (restore(&sorted, deque) == 0) two_deques_error(&sorted, &before);
+    if (restore(&sorted, deque) == 0) return two_deques_error(&sorted, &before);
 
     return 1;
 }
