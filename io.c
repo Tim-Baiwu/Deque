@@ -51,7 +51,7 @@ int save_result(char* filename, Deque* deque)
 
     success = deque_write(file, deque);
 
-    if (success != 0) success = heap_sort(deque);
+    if (success != 0) success = bubble_sort(deque);
 
     if (success != 0) success = deque_write(file, deque);
 

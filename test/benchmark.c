@@ -39,7 +39,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         printf("Ошибка выделения памяти.\n");
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
-        return 1;
+        return 0;
     }
 
     start = clock();
@@ -53,7 +53,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         printf("Ошибка пузырьковой сортировки.\n");
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
-        return 1;
+        return 0;
     }
 
     if (start == (clock_t)-1 || end == (clock_t)-1)
@@ -61,7 +61,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         printf("Ошибка таймера.\n");
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
-        return 1;
+        return 0;
     }
 
     *bubble_time = (double)(end - start) * 1000.0 / CLOCKS_PER_SEC;
@@ -77,7 +77,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         printf("Ошибка пирамидальной сортировки.\n");
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
-        return 1;
+        return 0;
     }
 
     if (start == (clock_t)-1 || end == (clock_t)-1)
@@ -85,7 +85,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         printf("Ошибка таймера.\n");
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
-        return 1;
+        return 0;
     }
 
     *heap_time = (double)(end - start) * 1000.0 / CLOCKS_PER_SEC;
@@ -114,7 +114,11 @@ int main(void)
     {
         printf("Ошибка записи заголовка.\n");
 
-        if (fclose(file) == EOF) printf("Ошибка закрытия файла.\n");
+        if (fclose(file) == EOF) 
+        {
+            printf("Ошибка закрытия файла.\n");
+            return 1;
+        }
     }
 
     for (int count = MIN_SIZE; count <= MAX_SIZE; count += STEP)
@@ -126,7 +130,11 @@ int main(void)
         {
             if (run_experiment(count, &bubble_time, &heap_time) == 0)
             {
-                if (fclose(file) == EOF) printf("Ошибка закрытия файла.\n");
+                if (fclose(file) == EOF) 
+                {
+                    printf("Ошибка закрытия файла.\n");
+                    return 1;
+                }
             }
 
             bubble_sum += bubble_time;
@@ -144,7 +152,11 @@ int main(void)
         {
             printf("Ошибка записи файла.\n");
 
-            if (fclose(file) == EOF)  printf("Ошибка закрытия файла.\n");
+            if (fclose(file) == EOF)  
+            {
+                printf("Ошибка закрытия файла.\n");
+                return 1;
+            }
         }
     }
 
@@ -156,5 +168,5 @@ int main(void)
 
     printf("Результаты сохранены в benchmark.csv\n");
 
-    return 0;
+    return 0;   
 }
