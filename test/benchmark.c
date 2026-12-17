@@ -17,7 +17,8 @@ int fill_deques(Deque* bubble_deque, Deque* heap_deque, int count)
 
     for (int i = 0; i < count; i++)
     {
-        value = rand() % 2001 - 1000;
+        value = (int)(((float)rand()/(float)RAND_MAX)*2000.0f - 1000.0f);
+        // value = rand() % 2001 - 1000;
 
         if (deque_push_back(bubble_deque, value) == 0) return 0;
 
@@ -102,6 +103,7 @@ int run_benchmark(char* filename)
     setlocale(LC_ALL, "");
     setlocale(LC_NUMERIC, "C");
 
+    // srand((unsigned int)time(NULL));
     srand(42);
 
     FILE* file = fopen(filename, "w");

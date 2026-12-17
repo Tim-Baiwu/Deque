@@ -77,12 +77,6 @@ int read_line(char* str)
 
         if (ch == '\n') return 1;
 
-        if (ch == EOF)
-        {
-            if (ferror(stdin)) return 0;
-            return 1;
-        }
-
         while (fgets(str, MAX_INPUT, stdin) != NULL)
         {
             if (strchr(str, '\n') != NULL) break;
