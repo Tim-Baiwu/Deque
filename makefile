@@ -1,7 +1,7 @@
 .PHONY: run benchmark graphs clean
 
-main.exe: main.o io.o deque.o bubble_sort.o
-	gcc main.o io.o deque.o bubble_sort.o -o main.exe
+main.exe: main.o io.o deque.o bubble_sort.o heap_sort.o
+	gcc main.o io.o deque.o bubble_sort.o heap_sort.o -o main.exe
 
 test/benchmark.exe: test/benchmark.o bubble_sort.o heap_sort.o deque.o
 	gcc test/benchmark.o bubble_sort.o heap_sort.o deque.o -o test/benchmark.exe

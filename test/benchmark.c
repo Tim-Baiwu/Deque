@@ -114,11 +114,8 @@ int main(void)
     {
         printf("Ошибка записи заголовка.\n");
 
-        if (fclose(file) == EOF) 
-        {
-            printf("Ошибка закрытия файла.\n");
-            return 1;
-        }
+        if (fclose(file) == EOF) printf("Ошибка закрытия файла.\n");
+        return 1;
     }
 
     for (int count = MIN_SIZE; count <= MAX_SIZE; count += STEP)
@@ -130,11 +127,8 @@ int main(void)
         {
             if (run_experiment(count, &bubble_time, &heap_time) == 0)
             {
-                if (fclose(file) == EOF) 
-                {
-                    printf("Ошибка закрытия файла.\n");
-                    return 1;
-                }
+                if (fclose(file) == EOF) printf("Ошибка закрытия файла.\n");
+                return 1;
             }
 
             bubble_sum += bubble_time;
@@ -152,11 +146,8 @@ int main(void)
         {
             printf("Ошибка записи файла.\n");
 
-            if (fclose(file) == EOF)  
-            {
-                printf("Ошибка закрытия файла.\n");
-                return 1;
-            }
+            if (fclose(file) == EOF) printf("Ошибка закрытия файла.\n");
+            return 1;
         }
     }
 

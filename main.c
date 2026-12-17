@@ -9,7 +9,9 @@ int main(int argc, char* argv[])
     setlocale(LC_ALL, "");
 
     char str[MAX_INPUT];
-    int repeat = 1, success, file_flag = 0;
+
+    int repeat = 1, success, file_flag = 0, sort_type;
+
     char* filename = NULL;
 
     for (int i = 1; i < argc; i++)
@@ -49,6 +51,41 @@ int main(int argc, char* argv[])
 
     while (repeat != 0)
     {
+
+        while (1)
+        {
+            printf("Выберите сортировку:\n");
+            printf("1 - Пузырьковая\n");
+            printf("2 - Пирамидальная\n");
+
+            if (read_line(str) == 0)
+            {
+                if (ferror(stdin)) return 1;
+
+                if (feof(stdin)) return 0;
+
+                printf("Слишком длинный ответ. Введите 1 или 2.\n");
+
+                continue;
+            }
+
+            str[strcspn(str, "\r\n")] = '\0';
+
+            if (strcmp(str, "1") == 0)
+            {
+                sort_type = 1;
+                break;
+            }
+
+            if (strcmp(str, "2") == 0)
+            {
+                sort_type = 2;
+                break;
+            }
+
+            printf("Ошибка ввода. Введите 1 или 2.\n");
+        }
+
         Deque deque = {0};
 
         printf("Введите ряд целых чисел:\n");
@@ -67,17 +104,22 @@ int main(int argc, char* argv[])
         }
         else
         {
-            success = save_result("result.txt", &deque);
+            success = save_result("result.txt", &deque, sort_type);
 
             if (success == 0) printf("Ошибка сохранения результата.\n");
-            else printf("Результат записан.\n");
+            else
+            {
+                printf("Результат записан в result.txt.\n\n");
+
+                if (show_result("result.txt") == 0) printf("Ошибка чтения результата.\n");
+            }
         }
 
         deque_free(&deque);
 
         while (1)
         {
-            printf("Повторить работу? (1 - да, 0 - нет):\n");
+            printf("\nПовторить работу? (1 - да, 0 - нет):\n");
 
             if (read_line(str) == 0)
             {
@@ -86,6 +128,7 @@ int main(int argc, char* argv[])
                 if (feof(stdin)) return 0;
 
                 printf("Слишком длинный ответ. Введите 1 или 0.\n");
+
                 continue;
             }
 
@@ -104,8 +147,7 @@ int main(int argc, char* argv[])
             }
 
             printf("Ошибка ввода. Введите 1 или 0.\n");
-        }        
-
+        }
     }
 
     return 0;

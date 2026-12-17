@@ -41,9 +41,10 @@ int deque_write(FILE* file, Deque* deque)
     return success;
 }
 
-
-int save_result(char* filename, Deque* deque)
+int save_result(char* filename, Deque* deque, int sort_type)
 {
+    if (sort_type != 1 && sort_type != 2) return 0;
+    
     int success;
     FILE* file = fopen(filename, "w");
 
@@ -51,7 +52,11 @@ int save_result(char* filename, Deque* deque)
 
     success = deque_write(file, deque);
 
-    if (success != 0) success = bubble_sort(deque);
+    if (success != 0)
+    {
+        if (sort_type == 1) success = bubble_sort(deque);
+        else success = heap_sort(deque);
+    }
 
     if (success != 0) success = deque_write(file, deque);
 
