@@ -3,6 +3,7 @@
 #include <string.h>
 #include "deque.h"
 #include "io.h"
+#include "test/benchmark.h"
 
 int main(int argc, char* argv[])
 {
@@ -10,7 +11,7 @@ int main(int argc, char* argv[])
 
     char str[MAX_INPUT];
 
-    int repeat = 1, success, file_flag = 0, sort_type;
+    int repeat = 1, success, file_flag = 0, benchmark_flag = 0, sort_type;
 
     char* filename = NULL;
 
@@ -22,9 +23,18 @@ int main(int argc, char* argv[])
 
             if (i + 1 < argc) filename = argv[i + 1];
         }
+        else if (strcmp(argv[i], "--benchmark") == 0) benchmark_flag = 1;
     }
 
-    if (file_flag == 1)
+    if (file_flag != 0 && benchmark_flag != 0)
+    {
+        printf("Выберите только один режим: --file или --benchmark.\n");
+        return 1;
+    }
+
+    if (benchmark_flag != 0) return run_benchmark("test/benchmark.csv");
+
+    if (file_flag != 0)
     {
         if (filename == NULL)
         {
@@ -44,7 +54,11 @@ int main(int argc, char* argv[])
     if (argc != 1)
     {
         printf("Ошибка аргументов командной строки.\n");
-        printf("Использование: %s --file имя_файла\n", argv[0]);
+
+        printf("Использование:\n");
+        printf("  %s\n", argv[0]);
+        printf("  %s --file имя_файла\n", argv[0]);
+        printf("  %s --benchmark\n", argv[0]);
 
         return 1;
     }

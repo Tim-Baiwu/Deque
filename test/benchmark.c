@@ -4,6 +4,7 @@
 #include <locale.h>
 #include "deque.h"
 #include "sorts.h"
+#include "benchmark.h"
 
 #define MIN_SIZE 500
 #define MAX_SIZE 10000
@@ -96,17 +97,19 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
     return 1;
 }
 
-int main(void)
+int run_benchmark(char* filename)
 {
     setlocale(LC_ALL, "");
     setlocale(LC_NUMERIC, "C");
+
     srand(42);
-    FILE* file = fopen("benchmark.csv", "w");
+
+    FILE* file = fopen(filename, "w");
     double bubble_sum, heap_sum, bubble_time, heap_time, bubble_average, heap_average;
 
     if (file == NULL)
     {
-        printf("Ошибка чтения файла.");
+        printf("Ошибка чтения файла для записи.");
         return 1;
     }
 
@@ -157,7 +160,7 @@ int main(void)
         return 1;
     }
 
-    printf("Результаты сохранены в benchmark.csv\n");
+    printf("Результаты сохранены в %s\n", filename);
 
     return 0;   
 }
