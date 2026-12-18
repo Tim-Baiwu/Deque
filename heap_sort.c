@@ -1,191 +1,176 @@
 #include <stddef.h>
 #include "sorts.h"
 
-int one_deque_error(Deque* deque)
-{
-    deque_free(deque);
-    return 0;
-}
+// Разделение родителей и листьев
 
-int two_deques_error(Deque* deque1, Deque* deque2)
-{
-    deque_free(deque1);
-    deque_free(deque2);
-    return 0;
-}
-
-int restore(Deque* source, Deque* destination)
+int split_half(Deque* deque, Deque* before, Deque* next)
 {
     int value;
 
-    while (deque_pop_back(source, &value) != 0)
+    while (deque_pop_back(deque, &value) == 0)
     {
-        if (deque_push_front(destination, value) == 0) return 0;
+        if (deque_push_front(next, value) != 0) return 1;
+
+        if (deque_pop_front(deque, &value) != 0) break;
+
+        if (deque_push_back(before, value) != 0) return 1;
     }
 
-    return 1;
+    while (deque_pop_back(next, &value) == 0)
+    {
+        if (deque_push_front(deque, value) != 0) return 1;
+    }
+
+    return 0;
 }
 
-int move_gap(Deque* deque, Deque* source, Deque* between)
-{
-    Deque temp = {0};
 
+// Просеивание элемента вниз
+
+int sift_down(Deque* deque, Deque* before, Deque* next, int* current)
+{
     int value, element;
+    int left, right, has_right;
 
-    while (deque_pop_front(source, &value) != 0)
+    // Поиск потомков
+
+    if (deque_pop_front(before, &value) == 0)
     {
-        if (deque_push_back(&temp, value) == 0) return one_deque_error(&temp);
+        if (deque_pop_front(deque, &element) == 0)
+        {
+            if (deque_push_back(next, value) != 0) return 1;
 
-        if (deque_pop_front(deque, &element) == 0) break;
+            if (deque_push_back(next, element) != 0) return 1;
 
-        if (deque_push_back(between, element) == 0) return one_deque_error(&temp);
+            if (sift_down(deque, before, next, current) != 0)
+                return 1;
+
+            if (deque_pop_back(next, &element) != 0) return 1;
+
+            if (deque_pop_back(next, &value) != 0) return 1;
+
+            if (deque_push_front(deque, element) != 0) return 1;
+        }
+
+        return deque_push_front(before, value);
     }
 
-    if (restore(&temp, source) == 0) return one_deque_error(&temp);
+    // Извлечение потомков
 
-    return 1;
-}
+    if (deque_pop_front(deque, &left) != 0) return 0;
 
-int heapify(Deque* deque, Deque* before, Deque* path, int current)
-{
-    Deque between = {0};
+    has_right = (deque_pop_front(deque, &right) == 0);
 
-    int left;
-    int right;
-    int value;
+    // Выбор большего потомка
 
-    int has_left;
-    int has_right = 0;
-    int largest = 0;
+    int go_right = has_right != 0 && right > left;
+    int winner = left;
 
-    if (move_gap(deque, before, &between) == 0) return one_deque_error(&between);
+    if (go_right != 0) winner = right;
 
-    if (move_gap(deque, path, &between) == 0) return one_deque_error(&between);
+    // Родитель находится на правильном месте
 
-    has_left = deque_pop_front(deque, &left);
-
-    if (has_left != 0) has_right = deque_pop_front(deque, &right);
-
-    if (has_left != 0 && left > current) largest = 1;
-
-    if (has_right != 0 && right > current && right > left) largest = 2;
-
-    if (largest == 0)
+    if (winner <= *current)
     {
-        if (has_right != 0)
-        {
-            if (deque_push_front(deque, right) == 0) return one_deque_error(&between);
-        }
+        if (has_right != 0 && deque_push_front(deque, right) != 0) return 1;
 
-        if (has_left != 0)
-        {
-            if (deque_push_front(deque, left) == 0) return one_deque_error(&between);
-        }
+        return deque_push_front(deque, left);
+    }
 
-        if (restore(&between, deque) == 0) return one_deque_error(&between);
+    // Подготовка к переходу на следующий уровень
 
-        if (deque_push_front(deque, current) == 0) return one_deque_error(&between);
+    if (deque_push_back(next, winner) != 0) return 1;
 
-        if (restore(path, deque) == 0) return one_deque_error(&between);
+    if (go_right != 0)
+    {
+        if (deque_push_back(next, left) != 0) return 1;
+    }
+    else if (has_right != 0)
+    {
+        if (deque_push_front(deque, right) != 0) return 1;
+    }
 
+    // Рекурсивный спуск
+
+    if (sift_down(deque, next, before, current) != 0)
         return 1;
+
+    // Восстановление элементов
+
+    if (deque_push_front(deque, *current) != 0) return 1;
+
+    if (go_right != 0)
+    {
+        if (deque_pop_back(next, &left) != 0) return 1;
+
+        if (deque_push_front(deque, left) != 0) return 1;
     }
 
-    if (largest == 1)
-    {
-        if (deque_push_back(path, left) == 0) return one_deque_error(&between);
-    }
-    else
-    {
-        if (deque_push_back(path, right) == 0) return one_deque_error(&between);
-    }
-
-    while (deque_pop_front(&between, &value) != 0)
-    {
-        if (deque_push_back(path, value) == 0) return one_deque_error(&between);
-    }
-
-    if (largest == 1)
-    {
-        if (has_right != 0)
-        {
-            if (deque_push_front(deque, right) == 0) return one_deque_error(&between);
-        }
-    }
-    else
-    {
-        if (deque_push_back(path, left) == 0) return one_deque_error(&between);
-    }
-
-    return heapify(deque, before, path, current);
+    return deque_pop_back(next, current);
 }
 
-int sift_down(Deque* deque, Deque* before)
+
+// Построение максимальной кучи
+
+int build_heap(Deque* deque, Deque* before, Deque* next)
 {
-    Deque path = {0};
-    int current, result;
+    int current;
 
-    if (deque_pop_front(deque, &current) == 0) return 1;
+    if (split_half(deque, before, next) != 0) return 1;
 
-    result = heapify(deque, before, &path, current);
-
-    deque_free(&path);
-
-    return result;
-}
-
-int build_heap(Deque *deque)
-{
-    Deque before = {0};
-    Deque leaves = {0};
-
-    int value;
-
-    while (deque_pop_back(deque, &value) != 0)
+    while (deque_pop_back(before, &current) == 0)
     {
-        if (deque_push_front(&leaves, value) == 0) return two_deques_error(&before, &leaves);
+        if (sift_down(deque, before, next, &current) != 0)
+            return 1;
 
-        if (deque_pop_front(deque, &value) == 0) break;
-
-        if (deque_push_back(&before, value) == 0) return two_deques_error(&before, &leaves);
+        if (deque_push_front(deque, current) != 0) return 1;
     }
 
-    if (restore(&leaves, deque) == 0) return two_deques_error(&before, &leaves);
-
-    while (deque_pop_back(&before, &value) != 0)
-    {
-        if (deque_push_front(deque, value) == 0) return two_deques_error(&before, &leaves);
-
-        if (sift_down(deque, &before) == 0) return two_deques_error(&before, &leaves);
-    }
-
-    return 1;
+    return 0;
 }
 
-int heap_sort(Deque *deque)
+
+// Извлечение максимальных элементов
+
+int extract_sorted(Deque* deque, Deque* before, Deque* next)
 {
-    if (deque == NULL) return 0;
-
-    Deque sorted = {0};
-    Deque before = {0};
-
     int maximum, last;
 
-    if (build_heap(deque) == 0) return 0;
+    if (deque_pop_front(deque, &maximum) != 0) return 0;
 
-    while (deque_pop_front(deque, &maximum) != 0)
+    if (deque_pop_back(deque, &last) == 0)
     {
-        if (deque_push_front(&sorted, maximum) == 0) return two_deques_error(&sorted, &before);
+        if (sift_down(deque, before, next, &last) != 0)
+            return 1;
 
-        if (deque_pop_back(deque, &last) != 0)
-        {
-            if (deque_push_front(deque, last) == 0) return two_deques_error(&sorted, &before);
+        if (deque_push_front(deque, last) != 0) return 1;
 
-            if (sift_down(deque, &before) == 0) return two_deques_error(&sorted, &before);
-        }
+        if (extract_sorted(deque, before, next) != 0)
+            return 1;
     }
 
-    if (restore(&sorted, deque) == 0) return two_deques_error(&sorted, &before);
+    return deque_push_back(deque, maximum);
+}
 
-    return 1;
+
+// Пирамидальная сортировка
+
+int heap_sort(Deque* deque)
+{
+    if (deque == NULL) return 1;
+
+    Deque before = {0};
+    Deque next = {0};
+
+    int result = build_heap(deque, &before, &next);
+
+    if (result == 0)
+    {
+        result = extract_sorted(deque, &before, &next);
+    }
+
+    deque_free(&before);
+    deque_free(&next);
+
+    return result;
 }

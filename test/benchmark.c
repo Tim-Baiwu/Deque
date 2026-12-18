@@ -7,9 +7,9 @@
 #include "benchmark.h"
 
 #define MIN_SIZE 500
-#define MAX_SIZE 7000
-#define STEP 1000
-#define REPEATS 1
+#define MAX_SIZE 5500
+#define STEP 500
+#define REPEATS 3
 
 int fill_deques(Deque* bubble_deque, Deque* heap_deque, int count)
 {
@@ -19,12 +19,12 @@ int fill_deques(Deque* bubble_deque, Deque* heap_deque, int count)
     {
         value = rand() % 2001 - 1000;
 
-        if (deque_push_back(bubble_deque, value) == 0) return 0;
+        if (deque_push_back(bubble_deque, value) != 0) return 1;
 
-        if (deque_push_back(heap_deque, value) == 0) return 0;
+        if (deque_push_back(heap_deque, value) != 0) return 1;
     }
 
-    return 1;
+    return 0;
 }
 
 int run_experiment(int count, double* bubble_time, double* heap_time)
@@ -33,32 +33,32 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
     Deque heap_deque = {0};
 
     clock_t start, end;
-    int success;
+    int status;
 
-    if (fill_deques(&bubble_deque, &heap_deque, count) == 0)
+    if (fill_deques(&bubble_deque, &heap_deque, count) != 0)
     {
         printf("Ошибка выделения памяти.\n");
 
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
 
-        return 0;
+        return 1;
     }
 
     start = clock();
 
-    success = bubble_sort(&bubble_deque);
+    status = bubble_sort(&bubble_deque);
 
     end = clock();
 
-    if (success == 0)
+    if (status != 0)
     {
         printf("Ошибка пузырьковой сортировки.\n");
 
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
 
-        return 0;
+        return 1;
     }
 
     if (start == (clock_t)-1 || end == (clock_t)-1)
@@ -68,25 +68,25 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
 
-        return 0;
+        return 1;
     }
 
     *bubble_time = (double)(end - start) * 1000.0 / CLOCKS_PER_SEC;
 
     start = clock();
 
-    success = heap_sort(&heap_deque);
+    status = heap_sort(&heap_deque);
 
     end = clock();
 
-    if (success == 0)
+    if (status != 0)
     {
         printf("Ошибка пирамидальной сортировки.\n");
 
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
 
-        return 0;
+        return 1;
     }
 
     if (start == (clock_t)-1 || end == (clock_t)-1)
@@ -96,7 +96,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
         deque_free(&bubble_deque);
         deque_free(&heap_deque);
 
-        return 0;
+        return 1;
     }
 
     *heap_time = (double)(end - start) * 1000.0 / CLOCKS_PER_SEC;
@@ -104,7 +104,7 @@ int run_experiment(int count, double* bubble_time, double* heap_time)
     deque_free(&bubble_deque);
     deque_free(&heap_deque);
 
-    return 1;
+    return 0;
 }
 
 int run_benchmark(char* filename)
@@ -112,7 +112,7 @@ int run_benchmark(char* filename)
     setlocale(LC_ALL, "");
     setlocale(LC_NUMERIC, "C");
 
-    srand(52);
+    srand(42);
 
     FILE* file = fopen(filename, "w");
 
@@ -123,6 +123,7 @@ int run_benchmark(char* filename)
     if (file == NULL)
     {
         printf("Ошибка открытия файла.\n");
+
         return 1;
     }
 
@@ -141,7 +142,7 @@ int run_benchmark(char* filename)
 
         for (int i = 0; i < REPEATS; i++)
         {
-            if (run_experiment(count, &bubble_time, &heap_time) == 0)
+            if (run_experiment(count, &bubble_time, &heap_time) != 0)
             {
                 fclose(file);
                 return 1;
@@ -172,6 +173,7 @@ int run_benchmark(char* filename)
     if (fclose(file) == EOF)
     {
         printf("Ошибка закрытия файла.\n");
+
         return 1;
     }
 

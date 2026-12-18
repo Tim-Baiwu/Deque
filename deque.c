@@ -6,7 +6,7 @@ int deque_push_back(Deque* deque, int value)
 {
     Node* node = (Node*)calloc(1, sizeof(Node));
 
-    if (node == NULL) return 0;
+    if (node == NULL) return 1;
 
     node->value = value;
     node->prev = deque->tail;
@@ -17,13 +17,13 @@ int deque_push_back(Deque* deque, int value)
 
     deque->tail = node;
 
-    return 1;
+    return 0;
 }
 
 int deque_push_front(Deque* deque, int value)
 {
     Node* node = (Node*)calloc(1, sizeof(Node));
-    if (node == NULL) return 0;
+    if (node == NULL) return 1;
 
     node->value = value;
     node->prev = NULL;
@@ -34,13 +34,13 @@ int deque_push_front(Deque* deque, int value)
 
     deque->head = node;
 
-    return 1;
+    return 0;
 }
 
 int deque_pop_front(Deque* deque, int* value)
 {
     Node* first = deque->head;
-    if (first == NULL) return 0;
+    if (first == NULL) return 1;
 
     if (value != NULL) *value = first->value;
 
@@ -51,13 +51,13 @@ int deque_pop_front(Deque* deque, int* value)
 
     free(first);
 
-    return 1;
+    return 0;
 }
 
 int deque_pop_back(Deque* deque, int* value)
 {
     Node* last = deque->tail;
-    if (last == NULL) return 0;
+    if (last == NULL) return 1;
 
     if (value != NULL) *value = last->value;
 
@@ -68,10 +68,10 @@ int deque_pop_back(Deque* deque, int* value)
 
     free(last);
 
-    return 1;
+    return 0;
 }
 
 void deque_free(Deque* deque)
 {
-    while (deque_pop_front(deque, NULL)) {};
+    while (deque_pop_front(deque, NULL) == 0) {};
 }
