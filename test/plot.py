@@ -1,6 +1,8 @@
 import csv
-from pathlib import Path
+import numpy as np
 import matplotlib.pyplot as plt
+
+from pathlib import Path
 
 
 folder = Path(__file__).resolve().parent
@@ -31,44 +33,87 @@ if len(sizes) == 0:
     raise SystemExit(1)
 
 
+sizes = np.array(sizes, dtype=float)
+bubble_times = np.array(bubble_times)
+heap_times = np.array(heap_times)
+
+
+def approximation(sizes, times):
+
+    coefficients = times / (sizes ** 2)
+
+    a = np.median(coefficients)
+
+    x = np.linspace(0, max(sizes), 500)
+
+    y = a * x ** 2
+
+    return x, y
+
+
+bubble_x, bubble_y = approximation(sizes, bubble_times)
+
+heap_x, heap_y = approximation(sizes, heap_times)
+
+
 def save_graph(title, image_name):
+
     plt.title(title, fontsize=16)
 
     plt.xlabel("Количество элементов", fontsize=12)
-    plt.ylabel("Среднее время выполнения, мс", fontsize=12)
+    plt.ylabel("Время выполнения, мс", fontsize=12)
 
-    plt.xticks(range(0, max(sizes) + 1, 1000))
+    plt.xticks(range(0, int(max(sizes)) + 1, 1000))
 
     plt.xlim(left=0, right=max(sizes) + 250)
     plt.ylim(bottom=0)
 
     plt.grid(True, linestyle="--", alpha=0.5)
+
     plt.legend(fontsize=11)
 
     plt.tight_layout()
 
     plt.savefig(folder / image_name, dpi=300)
 
+
+
 plt.figure(figsize=(12, 7))
 
-plt.plot(
+plt.scatter(
     sizes,
     bubble_times,
     color="royalblue",
     marker="o",
-    markersize=3,
-    linewidth=1.5,
-    label="Пузырьковая сортировка"
+    s=35,
+    alpha=0.6,
+    label="Bubble Sort — измерения"
 )
 
 plt.plot(
+    bubble_x,
+    bubble_y,
+    color="royalblue",
+    linewidth=2,
+    label="Bubble Sort — аппроксимация"
+)
+
+plt.scatter(
     sizes,
     heap_times,
     color="crimson",
     marker="s",
-    markersize=3,
-    linewidth=1.5,
-    label="Пирамидальная сортировка"
+    s=35,
+    alpha=0.6,
+    label="Heap Sort — измерения"
+)
+
+plt.plot(
+    heap_x,
+    heap_y,
+    color="crimson",
+    linewidth=2,
+    label="Heap Sort — аппроксимация"
 )
 
 save_graph(
@@ -76,16 +121,25 @@ save_graph(
     "comparison.png"
 )
 
+
 plt.figure(figsize=(12, 7))
 
-plt.plot(
+plt.scatter(
     sizes,
     bubble_times,
     color="royalblue",
     marker="o",
-    markersize=5,
+    s=40,
+    alpha=0.6,
+    label="Экспериментальные данные"
+)
+
+plt.plot(
+    bubble_x,
+    bubble_y,
+    color="royalblue",
     linewidth=2,
-    label="Bubble Sort"
+    label="Квадратичная аппроксимация"
 )
 
 save_graph(
@@ -93,22 +147,32 @@ save_graph(
     "bubble_sort.png"
 )
 
+
 plt.figure(figsize=(12, 7))
 
-plt.plot(
+plt.scatter(
     sizes,
     heap_times,
     color="crimson",
     marker="s",
-    markersize=5,
+    s=40,
+    alpha=0.6,
+    label="Экспериментальные данные"
+)
+
+plt.plot(
+    heap_x,
+    heap_y,
+    color="crimson",
     linewidth=2,
-    label="Heap Sort"
+    label="Квадратичная аппроксимация"
 )
 
 save_graph(
     "Пирамидальная сортировка",
     "heap_sort.png"
 )
+
 
 print("Графики успешно сохранены")
 
