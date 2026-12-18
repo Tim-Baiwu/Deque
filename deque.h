@@ -14,8 +14,6 @@ typedef struct
     Node* tail;
 } Deque;
 
-void deque_free(Deque* deque);
-
 int deque_push_back(Deque* deque, int value);
 int deque_push_front(Deque* deque, int value);
 int deque_pop_back(Deque* deque, int* value);

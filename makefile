@@ -3,10 +3,10 @@
 main.exe: main.o io.o deque.o bubble_sort.o heap_sort.o test/benchmark.o
 	gcc main.o io.o deque.o bubble_sort.o heap_sort.o test/benchmark.o -o main.exe
 
-main.o: main.c deque.h io.h test/benchmark.h
+main.o: main.c deque.h io.h utils.h test/benchmark.h
 	gcc -c main.c -o main.o
 
-io.o: io.c io.h deque.h sorts.h
+io.o: io.c io.h deque.h sorts.h utils.h
 	gcc -c io.c -o io.o
 
 deque.o: deque.c deque.h
@@ -15,10 +15,10 @@ deque.o: deque.c deque.h
 bubble_sort.o: bubble_sort.c sorts.h deque.h
 	gcc -c bubble_sort.c -o bubble_sort.o
 
-heap_sort.o: heap_sort.c sorts.h deque.h
+heap_sort.o: heap_sort.c sorts.h deque.h utils.h
 	gcc -c heap_sort.c -o heap_sort.o
 
-test/benchmark.o: test/benchmark.c test/benchmark.h deque.h sorts.h
+test/benchmark.o: test/benchmark.c test/benchmark.h deque.h sorts.h utils.h
 	gcc -I. -c test/benchmark.c -o test/benchmark.o
 
 run: main.exe

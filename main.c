@@ -3,6 +3,7 @@
 #include <string.h>
 #include "deque.h"
 #include "io.h"
+#include "utils.h"
 #include "test/benchmark.h"
 
 int main(int argc, char* argv[])

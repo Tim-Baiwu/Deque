@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "deque.h"
+#include "utils.h"
 
 int deque_push_back(Deque* deque, int value)
 {

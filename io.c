@@ -4,6 +4,7 @@
 #include <limits.h>
 #include "io.h"
 #include "sorts.h"
+#include "utils.h"
 
 int deque_write(FILE* file, Deque* deque)
 {

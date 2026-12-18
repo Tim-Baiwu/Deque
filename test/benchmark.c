@@ -4,6 +4,7 @@
 #include <locale.h>
 #include "deque.h"
 #include "sorts.h"
+#include "utils.h"
 #include "benchmark.h"
 
 #define MIN_SIZE 500

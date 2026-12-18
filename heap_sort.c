@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "sorts.h"
+#include "utils.h"
 
 // Разделение родителей и листьев
 
@@ -92,8 +93,7 @@ int sift_down(Deque* deque, Deque* before, Deque* next, int* current)
 
     // Рекурсивный спуск
 
-    if (sift_down(deque, next, before, current) != 0)
-        return 1;
+    if (sift_down(deque, next, before, current) != 0) return 1;
 
     // Восстановление элементов
 
@@ -120,8 +120,7 @@ int build_heap(Deque* deque, Deque* before, Deque* next)
 
     while (deque_pop_back(before, &current) == 0)
     {
-        if (sift_down(deque, before, next, &current) != 0)
-            return 1;
+        if (sift_down(deque, before, next, &current) != 0) return 1;
 
         if (deque_push_front(deque, current) != 0) return 1;
     }
@@ -140,13 +139,11 @@ int extract_sorted(Deque* deque, Deque* before, Deque* next)
 
     if (deque_pop_back(deque, &last) == 0)
     {
-        if (sift_down(deque, before, next, &last) != 0)
-            return 1;
+        if (sift_down(deque, before, next, &last) != 0) return 1;
 
         if (deque_push_front(deque, last) != 0) return 1;
 
-        if (extract_sorted(deque, before, next) != 0)
-            return 1;
+        if (extract_sorted(deque, before, next) != 0) return 1;
     }
 
     return deque_push_back(deque, maximum);
@@ -164,10 +161,7 @@ int heap_sort(Deque* deque)
 
     int result = build_heap(deque, &before, &next);
 
-    if (result == 0)
-    {
-        result = extract_sorted(deque, &before, &next);
-    }
+    if (result == 0) result = extract_sorted(deque, &before, &next);
 
     deque_free(&before);
     deque_free(&next);
