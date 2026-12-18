@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "deque.h"
-#include "utils.h"
 
 int deque_push_back(Deque* deque, int value)
 {
@@ -70,9 +69,4 @@ int deque_pop_back(Deque* deque, int* value)
     free(last);
 
     return 0;
-}
-
-void deque_free(Deque* deque)
-{
-    while (deque_pop_front(deque, NULL) == 0) {};
 }
