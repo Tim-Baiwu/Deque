@@ -43,8 +43,7 @@ int sift_down(Deque* deque, Deque* before, Deque* next, int* current)
 
             if (deque_push_back(next, element) != 0) return 1;
 
-            if (sift_down(deque, before, next, current) != 0)
-                return 1;
+            if (sift_down(deque, before, next, current) != 0) return 1;
 
             if (deque_pop_back(next, &element) != 0) return 1;
 
