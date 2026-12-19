@@ -34,4 +34,4 @@ graphs: test/plot.py test/benchmark.csv
 	.venv\Scripts\python.exe test\plot.py
 
 clean:
-	del /Q main.o io.o deque.o bubble_sort.o heap_sort.o utils.o test\benchmark.o main.exe 2>nul
+	del main.o io.o deque.o bubble_sort.o heap_sort.o utils.o test\benchmark.o main.exe 2>nul
