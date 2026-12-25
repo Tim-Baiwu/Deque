@@ -1,11 +1,14 @@
 #include <stdio.h>
 #include <limits.h>
+#include <ctype.h>
 #include "io.h"
 #include "sorts.h"
 #include "utils.h"
 
 int read_choice(int* choice, int min, int max)
 {
+    if (choice == NULL) return 1;
+
     int ch;
     int value = 0;
     int has_digit = 0;
@@ -13,7 +16,7 @@ int read_choice(int* choice, int min, int max)
 
     while ((ch = getchar()) != '\n')
     {
-        if (ch >= '0' + min && ch <= '0' + max && has_digit == 0)
+        if (isdigit(ch) != 0 && has_digit == 0)
         {
             value = ch - '0';
             has_digit = 1;
@@ -24,6 +27,8 @@ int read_choice(int* choice, int min, int max)
     if (ferror(stdin)) return 1;
 
     if (error != 0 || has_digit == 0) return 1;
+
+    if (value < min || value > max) return 1;
 
     *choice = value;
 
@@ -67,7 +72,7 @@ int read_deque(Deque* deque)
 
             has_sign = 1;
         }
-        else if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == EOF)
+        else if (ch == ' ' || ch == '\t' || ch == '\n' || ch == EOF)
         {
             if (has_sign != 0 && has_digit == 0) error = 1;
 
@@ -137,9 +142,6 @@ int deque_write(FILE* file, Deque* deque)
     return status;
 }
 
-
-// Сохранение результатов сортировки
-
 int save_result(char* filename, Deque* deque, int sort_type)
 {
     if (sort_type != 1 && sort_type != 2) return 1;
@@ -163,9 +165,6 @@ int save_result(char* filename, Deque* deque, int sort_type)
     return status;
 }
 
-
-// Вывод результатов из файла
-
 int show_result(char* filename)
 {
     FILE* file = fopen(filename, "r");
@@ -185,9 +184,9 @@ int show_result(char* filename)
         }
 
         if (line == 0)
-            printf("Исходный ряд: ");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ: ");
         else
-            printf("Отсортированный ряд: ");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ: ");
 
         while (ch != '\n' && ch != EOF)
         {
