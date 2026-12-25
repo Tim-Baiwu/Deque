@@ -27,7 +27,7 @@ int main(int argc, char** argv)
 
     if (file_flag != 0 && benchmark_flag != 0)
     {
-        printf("Выберите только один режим.\n");
+        printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.\n");
 
         return 1;
     }
@@ -38,14 +38,14 @@ int main(int argc, char** argv)
     {
         if (filename == NULL)
         {
-            printf("Не указано имя файла.\n");
+            printf("пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.\n");
 
             return 1;
         }
 
         if (show_result(filename) != 0)
         {
-            printf("Ошибка чтения файла.\n");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.\n");
 
             return 1;
         }
@@ -55,9 +55,9 @@ int main(int argc, char** argv)
 
     if (argc != 1)
     {
-        printf("Использование:\n");
+        printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:\n");
         printf("  %s\n", argv[0]);
-        printf("  %s --file имя_файла\n", argv[0]);
+        printf("  %s --file пїЅпїЅпїЅ_пїЅпїЅпїЅпїЅпїЅ\n", argv[0]);
         printf("  %s --benchmark\n", argv[0]);
 
         return 1;
@@ -69,9 +69,9 @@ int main(int argc, char** argv)
     while (repeat != 0)
     {
 
-        printf("Выберите сортировку:\n");
-        printf("1 - Пузырьковая\n");
-        printf("2 - Пирамидальная\n");
+        printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:\n");
+        printf("1 - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ\n");
+        printf("2 - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ\n");
 
         while (read_choice(&sort_type, 1, 2) != 0)
         {
@@ -79,43 +79,43 @@ int main(int argc, char** argv)
 
             if (feof(stdin)) return 0;
 
-            printf("Введите 1 или 2.\n");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅ 2.\n");
         }
 
         Deque deque = {0};
 
-        printf("Введите ряд целых чисел:\n");
+        printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ:\n");
 
         if (read_deque(&deque) != 0)
         {
             if (ferror(stdin)) return 1;
             if (feof(stdin)) return 0;
 
-            printf("Не удалось прочитать ряд чисел.\n");
+            printf("пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.\n");
         }
         else if (save_result("result.txt", &deque, sort_type) != 0)
         {
-            printf("Ошибка сохранения результата.\n");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.\n");
         }
         else
         {
-            printf("Результат записан в result.txt.\n\n");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ result.txt.\n\n");
 
-            if (show_result("result.txt") != 0) printf("Ошибка чтения результата.\n");
+            if (show_result("result.txt") != 0) printf("пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.\n");
         }
 
         deque_free(&deque);
 
         if (feof(stdin)) break;
 
-        printf("\nПовторить работу? (1 - да, 0 - нет)\n");
+        printf("\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ? (1 - пїЅпїЅ, 0 - пїЅпїЅпїЅ)\n");
 
         while (read_choice(&repeat, 0, 1) != 0)
         {
             if (ferror(stdin)) return 1;
             if (feof(stdin)) return 0;
 
-            printf("Введите 1 или 0.\n");
+            printf("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅ 0.\n");
         }
     }
 

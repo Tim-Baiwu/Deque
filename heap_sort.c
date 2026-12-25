@@ -2,126 +2,65 @@
 #include "sorts.h"
 #include "utils.h"
 
-// Разделение родителей и листьев
 
-int split_half(Deque* deque, Deque* before, Deque* next)
+// Обработка одного уровня дерева
+
+int process_level(Deque* deque, Deque* work, Deque* result, int parent, int* swapped)
 {
-    int value;
+    int previous, left, right, has_right, temp;
 
-    while (deque_pop_back(deque, &value) == 0)
+    if (deque_pop_back(work, &previous) == 0)
     {
-        if (deque_push_front(next, value) != 0) return 1;
-
-        if (deque_pop_front(deque, &value) != 0) break;
-
-        if (deque_push_back(before, value) != 0) return 1;
+        if (process_level(deque, work, result, previous, swapped) != 0) return 1;
     }
 
-    while (deque_pop_back(next, &value) == 0)
-    {
-        if (deque_push_front(deque, value) != 0) return 1;
-    }
-
-    return 0;
-}
-
-
-// Просеивание элемента вниз
-
-int sift_down(Deque* deque, Deque* before, Deque* next, int* current)
-{
-    int value, element;
-    int left, right, has_right;
-
-    // Поиск потомков
-
-    if (deque_pop_front(before, &value) == 0)
-    {
-        if (deque_pop_front(deque, &element) == 0)
-        {
-            if (deque_push_back(next, value) != 0) return 1;
-
-            if (deque_push_back(next, element) != 0) return 1;
-
-            if (sift_down(deque, before, next, current) != 0) return 1;
-
-            if (deque_pop_back(next, &element) != 0) return 1;
-
-            if (deque_pop_back(next, &value) != 0) return 1;
-
-            if (deque_push_front(deque, element) != 0) return 1;
-        }
-
-        return deque_push_front(before, value);
-    }
-
-    // Извлечение потомков
-
-    if (deque_pop_front(deque, &left) != 0) return 0;
+    if (deque_pop_front(deque, &left) != 0) return deque_push_back(result, parent);
 
     has_right = (deque_pop_front(deque, &right) == 0);
 
-    // Выбор большего потомка
+    int* winner = &left;
 
-    int go_right = has_right != 0 && right > left;
-    int winner = left;
+    if (has_right != 0 && right > left) winner = &right;
 
-    if (go_right != 0) winner = right;
-
-    // Родитель находится на правильном месте
-
-    if (winner <= *current)
+    if (*winner > parent)
     {
-        if (has_right != 0 && deque_push_front(deque, right) != 0) return 1;
+        temp = parent;
+        parent = *winner;
+        *winner = temp;
 
-        return deque_push_front(deque, left);
+        *swapped = 1;
     }
 
-    // Подготовка к переходу на следующий уровень
+    if (deque_push_back(work, left) != 0) return 1;
 
-    if (deque_push_back(next, winner) != 0) return 1;
-
-    if (go_right != 0)
+    if (has_right != 0)
     {
-        if (deque_push_back(next, left) != 0) return 1;
-    }
-    else if (has_right != 0)
-    {
-        if (deque_push_front(deque, right) != 0) return 1;
+        if (deque_push_back(work, right) != 0) return 1;
     }
 
-    // Рекурсивный спуск
-
-    if (sift_down(deque, next, before, current) != 0) return 1;
-
-    // Восстановление элементов
-
-    if (deque_push_front(deque, *current) != 0) return 1;
-
-    if (go_right != 0)
-    {
-        if (deque_pop_back(next, &left) != 0) return 1;
-
-        if (deque_push_front(deque, left) != 0) return 1;
-    }
-
-    return deque_pop_back(next, current);
+    return deque_push_back(result, parent);
 }
 
 
-// Построение максимальной кучи
+// Один проход по всем уровням дерева
 
-int build_heap(Deque* deque, Deque* before, Deque* next)
+int sift_down(Deque* deque, Deque* work, Deque* result, int* swapped)
 {
-    int current;
+    int parent, value;
 
-    if (split_half(deque, before, next) != 0) return 1;
+    *swapped = 0;
 
-    while (deque_pop_back(before, &current) == 0)
+    if (deque_pop_front(deque, &parent) != 0) return 0;
+
+    do
     {
-        if (sift_down(deque, before, next, &current) != 0) return 1;
+        if (process_level(deque, work, result, parent, swapped) != 0) return 1;
+    }
+    while (deque_pop_back(work, &parent) == 0);
 
-        if (deque_push_front(deque, current) != 0) return 1;
+    while (deque_pop_front(result, &value) == 0)
+    {
+        if (deque_push_back(deque, value) != 0) return 1;
     }
 
     return 0;
@@ -130,19 +69,19 @@ int build_heap(Deque* deque, Deque* before, Deque* next)
 
 // Извлечение максимальных элементов
 
-int extract_sorted(Deque* deque, Deque* before, Deque* next)
+int extract_sorted(Deque* deque, Deque* work, Deque* result)
 {
-    int maximum, last;
+    int maximum, last, swapped;
 
     if (deque_pop_front(deque, &maximum) != 0) return 0;
 
     if (deque_pop_back(deque, &last) == 0)
     {
-        if (sift_down(deque, before, next, &last) != 0) return 1;
-
         if (deque_push_front(deque, last) != 0) return 1;
 
-        if (extract_sorted(deque, before, next) != 0) return 1;
+        if (sift_down(deque, work, result, &swapped) != 0) return 1;
+
+        if (extract_sorted(deque, work, result) != 0) return 1;
     }
 
     return deque_push_back(deque, maximum);
@@ -155,15 +94,21 @@ int heap_sort(Deque* deque)
 {
     if (deque == NULL) return 1;
 
-    Deque before = {0};
-    Deque next = {0};
+    Deque work = {0};
+    Deque result = {0};
 
-    int result = build_heap(deque, &before, &next);
+    int swapped = 1;
+    int status = 0;
 
-    if (result == 0) result = extract_sorted(deque, &before, &next);
+    while (swapped != 0 && status == 0)
+    {
+        status = sift_down(deque, &work, &result, &swapped);
+    }
 
-    deque_free(&before);
-    deque_free(&next);
+    if (status == 0) status = extract_sorted(deque, &work, &result);
 
-    return result;
+    deque_free(&work);
+    deque_free(&result);
+
+    return status;
 }
